@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LiDAR Simulation (Vanilla)</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+                "three-mesh-bvh": "https://unpkg.com/three-mesh-bvh@0.7.0/build/index.module.js",
+                "fflate": "https://unpkg.com/fflate@0.8.2/esm/browser.js"
+            }
+        }
+    </script>
+</head>
+
+<body>
+    <div id="info">
+        <h3>LiDAR Scanner Prototype</h3>
+        <p>WASD: Move | Mouse: Look | Click: Capture cursor</p>
+        <p><strong>[Left Click]</strong> Beam | <strong>[Right Click]</strong> Full Scan</p>
+        <p><strong>[T]</strong> Density | <strong>[E]</strong> Auto Scan | <strong>[Q]</strong> Release Mouse</p>
+        <div style="margin-top: 10px;">
+            <label for="scene-select">Scene: </label>
+            <select id="scene-select" style="pointer-events: auto; cursor: pointer;">
+                <option value="garage">Garage</option>
+                <option value="forest">Forest</option>
+                <option value="city">City</option>
+                <option value="custom">Model Viewer (assets/source/LPRX7.fbx)</option>
+            </select>
+        </div>
+        <div id="stats-container"></div>
+    </div>
+
+    <!-- Error Logger Overlay -->
+    <div id="error-overlay"
+        style="display:none; position:absolute; top:50px; left:10px; color:red; background:rgba(0,0,0,0.8); padding:10px; border:1px solid red; font-family:monospace; max-width:80%; z-index:999;">
+        <strong>ERRORS DETECTED:</strong>
+        <pre id="error-log"></pre>
+    </div>
+
+    <script>
+        const errorOverlay = document.getElementById('error-overlay');
+        const errorLog = document.getElementById('error-log');
+
+        function showError(msg) {
+            errorOverlay.style.display = 'block';
+            errorLog.textContent += msg + '\n';
+            console.error(msg);
+        }
+
+        window.onerror = function (message, source, lineno, colno, error) {
+            showError(`Runtime Error: ${message} at ${source}:${lineno}:${colno}`);
+            return false;
+        };
+
+        window.addEventListener('unhandledrejection', function (event) {
+            // Ignore benign Pointer Lock errors (happens when pressing ESC quickly)
+            const msg = event.reason ? event.reason.toString() : '';
+            if (msg.includes('exited the lock') || msg.includes('SecurityError')) {
+                return;
+            }
+            showError(`Promise Rejection: ${msg}`);
+        });
+
+        console.log("Error handler initialized.");
+    </script>
+
+    <script type="module" src="./main.js"></script>
+</body>
+
+</html>
