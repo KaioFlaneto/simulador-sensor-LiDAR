@@ -45,12 +45,20 @@ export class PointCloud {
         this.positions[index * 3 + 1] = position.y;
         this.positions[index * 3 + 2] = position.z;
 
-        // Update Color (Depth Map: Blue=Close, Red=Far)
-        // Adjust range to match new maxDist (100)
-        const maxDistance = 100;
-        const normalizedDist = Math.min(distance / maxDistance, 1.0);
-        this.color.setHSL(0.66 * (1.0 - normalizedDist), 1.0, 0.5); // 0.66 (Blue) -> 0.0 (Red)
+        // Update Color (Blue -> Red up to 35m)
+        const maxGradientDist = 35.0;
+        let hue;
 
+        if (distance >= maxGradientDist) {
+            hue = 0.0; // Red
+        } else {
+            // 0m = Blue (0.66), 35m = Red (0.0)
+            hue = 0.66 * (1.0 - (distance / maxGradientDist));
+        }
+
+        this.color.setHSL(hue, 1.0, 0.5);
+
+        // FIX: Restore writing to buffer
         this.colors[index * 3] = this.color.r;
         this.colors[index * 3 + 1] = this.color.g;
         this.colors[index * 3 + 2] = this.color.b;
